@@ -1,0 +1,3504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nexus Admin Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+      /* ============================================
+     CSS Variables & Reset
+     ============================================ */
+      :root {
+        --sidebar-bg: #111318;
+        --sidebar-hover: #1c1f27;
+        --sidebar-active: #10b981;
+        --sidebar-text: #8b8fa3;
+        --sidebar-text-active: #ffffff;
+        --sidebar-width: 260px;
+        --sidebar-collapsed: 72px;
+        --header-bg: #ffffff;
+        --content-bg: #f4f5f7;
+        --card-bg: #ffffff;
+        --text-primary: #1a1d23;
+        --text-secondary: #6b7280;
+        --text-muted: #9ca3af;
+        --accent: #10b981;
+        --accent-light: rgba(16, 185, 129, 0.1);
+        --accent-hover: #059669;
+        --danger: #ef4444;
+        --danger-light: rgba(239, 68, 68, 0.1);
+        --warning: #f59e0b;
+        --warning-light: rgba(245, 158, 11, 0.1);
+        --info: #3b82f6;
+        --info-light: rgba(59, 130, 246, 0.1);
+        --purple: #8b5cf6;
+        --purple-light: rgba(139, 92, 246, 0.1);
+        --border: #e5e7eb;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+        --shadow-md:
+          0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+        --shadow-lg:
+          0 10px 15px -3px rgba(0, 0, 0, 0.08),
+          0 4px 6px -4px rgba(0, 0, 0, 0.04);
+        --radius: 12px;
+        --radius-sm: 8px;
+        --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--content-bg);
+        color: var(--text-primary);
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* ============================================
+     Layout Shell
+     ============================================ */
+      .app-layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      /* ============================================
+     Sidebar Component
+     ============================================ */
+      .sidebar {
+        width: var(--sidebar-width);
+        background: var(--sidebar-bg);
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        transition: width var(--transition);
+        overflow: hidden;
+      }
+
+      .sidebar.collapsed {
+        width: var(--sidebar-collapsed);
+      }
+
+      .sidebar-brand {
+        padding: 24px 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        min-height: 73px;
+      }
+
+      .sidebar-brand .brand-icon {
+        width: 36px;
+        height: 36px;
+        background: linear-gradient(135deg, var(--accent), #34d399);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        color: #fff;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .sidebar-brand .brand-text {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+        color: #fff;
+        white-space: nowrap;
+        opacity: 1;
+        transition: opacity var(--transition);
+      }
+
+      .sidebar.collapsed .brand-text {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sidebar-nav {
+        flex: 1;
+        padding: 16px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .nav-section-label {
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: rgba(139, 143, 163, 0.5);
+        padding: 16px 12px 8px;
+        white-space: nowrap;
+        overflow: hidden;
+        transition: opacity var(--transition);
+      }
+
+      .sidebar.collapsed .nav-section-label {
+        opacity: 0;
+        height: 0;
+        padding: 0;
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
+        border-radius: var(--radius-sm);
+        color: var(--sidebar-text);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all var(--transition);
+        position: relative;
+        white-space: nowrap;
+      }
+
+      .nav-item i {
+        width: 20px;
+        text-align: center;
+        font-size: 16px;
+        flex-shrink: 0;
+      }
+
+      .nav-item span {
+        opacity: 1;
+        transition: opacity var(--transition);
+      }
+
+      .sidebar.collapsed .nav-item span {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .nav-item:hover {
+        background: var(--sidebar-hover);
+        color: #c8cad4;
+      }
+
+      .nav-item.active {
+        background: rgba(16, 185, 129, 0.12);
+        color: var(--sidebar-active);
+      }
+
+      .nav-item.active::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 20px;
+        background: var(--accent);
+        border-radius: 0 3px 3px 0;
+      }
+
+      .nav-item .badge {
+        margin-left: auto;
+        background: var(--danger);
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 2px 7px;
+        border-radius: 10px;
+        transition: opacity var(--transition);
+      }
+
+      .sidebar.collapsed .nav-item .badge {
+        opacity: 0;
+      }
+
+      .sidebar-footer {
+        padding: 16px;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+
+      .sidebar-user {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px;
+        border-radius: var(--radius-sm);
+        transition: background var(--transition);
+      }
+
+      .sidebar-user:hover {
+        background: var(--sidebar-hover);
+      }
+
+      .sidebar-user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-weight: 700;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+
+      .sidebar-user-info {
+        overflow: hidden;
+        opacity: 1;
+        transition: opacity var(--transition);
+      }
+
+      .sidebar.collapsed .sidebar-user-info {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .sidebar-user-name {
+        font-size: 13px;
+        font-weight: 600;
+        color: #fff;
+        white-space: nowrap;
+      }
+
+      .sidebar-user-role {
+        font-size: 11px;
+        color: var(--sidebar-text);
+        white-space: nowrap;
+      }
+
+      /* ============================================
+     Main Content Area
+     ============================================ */
+      .main-wrapper {
+        flex: 1;
+        margin-left: var(--sidebar-width);
+        transition: margin-left var(--transition);
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      .sidebar.collapsed ~ .main-wrapper {
+        margin-left: var(--sidebar-collapsed);
+      }
+
+      /* ============================================
+     Header Component
+     ============================================ */
+      .header {
+        background: var(--header-bg);
+        height: 73px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        position: sticky;
+        top: 0;
+        z-index: 50;
+        box-shadow: var(--shadow-sm);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .header-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .sidebar-toggle {
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        font-size: 16px;
+        transition: all var(--transition);
+      }
+
+      .sidebar-toggle:hover {
+        background: var(--content-bg);
+        color: var(--text-primary);
+        border-color: var(--text-muted);
+      }
+
+      .page-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 20px;
+        font-weight: 700;
+      }
+
+      .header-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .header-search {
+        position: relative;
+        margin-right: 8px;
+      }
+
+      .header-search input {
+        width: 220px;
+        padding: 9px 14px 9px 38px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 13px;
+        background: var(--content-bg);
+        color: var(--text-primary);
+        transition: all var(--transition);
+        outline: none;
+      }
+
+      .header-search input::placeholder {
+        color: var(--text-muted);
+      }
+      .header-search input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-light);
+        width: 280px;
+      }
+
+      .header-search i {
+        position: absolute;
+        left: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 13px;
+      }
+
+      .header-icon-btn {
+        width: 40px;
+        height: 40px;
+        border: none;
+        background: transparent;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        font-size: 18px;
+        position: relative;
+        transition: all var(--transition);
+      }
+
+      .header-icon-btn:hover {
+        background: var(--content-bg);
+        color: var(--text-primary);
+      }
+
+      .header-icon-btn .notif-dot {
+        position: absolute;
+        top: 8px;
+        right: 8px;
+        width: 8px;
+        height: 8px;
+        background: var(--danger);
+        border-radius: 50%;
+        border: 2px solid var(--header-bg);
+      }
+
+      .header-divider {
+        width: 1px;
+        height: 32px;
+        background: var(--border);
+        margin: 0 8px;
+      }
+
+      .header-profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        padding: 6px 10px;
+        border-radius: var(--radius-sm);
+        transition: background var(--transition);
+      }
+
+      .header-profile:hover {
+        background: var(--content-bg);
+      }
+
+      .header-profile img {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        object-fit: cover;
+      }
+
+      .header-profile-info {
+        line-height: 1.3;
+      }
+      .header-profile-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .header-profile-role {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      /* ============================================
+     Content Area
+     ============================================ */
+      .content {
+        flex: 1;
+        padding: 28px;
+      }
+
+      .page {
+        display: none;
+        animation: fadeUp 0.35s ease;
+      }
+      .page.active {
+        display: block;
+      }
+
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(12px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* ============================================
+     Dashboard Page
+     ============================================ */
+      .welcome-banner {
+        background: linear-gradient(
+          135deg,
+          #111318 0%,
+          #1a2332 50%,
+          #0f2a1f 100%
+        );
+        border-radius: var(--radius);
+        padding: 32px 36px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 28px;
+      }
+
+      .welcome-banner::before {
+        content: "";
+        position: absolute;
+        top: -40%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(
+          circle,
+          rgba(16, 185, 129, 0.2) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+      }
+
+      .welcome-banner::after {
+        content: "";
+        position: absolute;
+        bottom: -50%;
+        right: 20%;
+        width: 200px;
+        height: 200px;
+        background: radial-gradient(
+          circle,
+          rgba(59, 130, 246, 0.12) 0%,
+          transparent 70%
+        );
+        border-radius: 50%;
+      }
+
+      .welcome-banner h2 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 26px;
+        font-weight: 700;
+        margin-bottom: 8px;
+        position: relative;
+      }
+
+      .welcome-banner p {
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 14px;
+        max-width: 500px;
+        position: relative;
+      }
+
+      .welcome-date {
+        position: absolute;
+        top: 32px;
+        right: 36px;
+        text-align: right;
+        z-index: 1;
+      }
+
+      .welcome-date .day {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 42px;
+        font-weight: 700;
+        line-height: 1;
+      }
+
+      .welcome-date .month-year {
+        font-size: 13px;
+        color: rgba(255, 255, 255, 0.5);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      /* Stat Cards */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+
+      .stat-card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        padding: 24px;
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        transition: all var(--transition);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stat-card::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+
+      .stat-card:nth-child(1)::after {
+        background: var(--accent);
+      }
+      .stat-card:nth-child(2)::after {
+        background: var(--info);
+      }
+      .stat-card:nth-child(3)::after {
+        background: var(--warning);
+      }
+      .stat-card:nth-child(4)::after {
+        background: var(--purple);
+      }
+
+      .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: var(--shadow-lg);
+      }
+
+      .stat-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .stat-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+      }
+
+      .stat-card:nth-child(1) .stat-icon {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+      .stat-card:nth-child(2) .stat-icon {
+        background: var(--info-light);
+        color: var(--info);
+      }
+      .stat-card:nth-child(3) .stat-icon {
+        background: var(--warning-light);
+        color: var(--warning);
+      }
+      .stat-card:nth-child(4) .stat-icon {
+        background: var(--purple-light);
+        color: var(--purple);
+      }
+
+      .stat-trend {
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        padding: 3px 8px;
+        border-radius: 6px;
+      }
+
+      .stat-trend.up {
+        color: var(--accent);
+        background: var(--accent-light);
+      }
+      .stat-trend.down {
+        color: var(--danger);
+        background: var(--danger-light);
+      }
+
+      .stat-value {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-bottom: 4px;
+      }
+
+      .stat-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        font-weight: 500;
+      }
+
+      /* Charts Section */
+      .charts-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+
+      .card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 20px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .card-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .card-actions {
+        display: flex;
+        gap: 4px;
+      }
+
+      .card-action-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text-secondary);
+        cursor: pointer;
+        font-family: inherit;
+        transition: all var(--transition);
+      }
+
+      .card-action-btn:hover,
+      .card-action-btn.active {
+        background: var(--accent-light);
+        color: var(--accent);
+        border-color: transparent;
+      }
+
+      .card-body {
+        padding: 20px 24px;
+      }
+
+      .chart-container {
+        position: relative;
+        height: 280px;
+      }
+
+      /* Recent Activity */
+      .activity-list {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .activity-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+        transition: background var(--transition);
+      }
+
+      .activity-item:last-child {
+        border-bottom: none;
+      }
+
+      .activity-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+      }
+
+      .activity-dot.green {
+        background: var(--accent);
+      }
+      .activity-dot.blue {
+        background: var(--info);
+      }
+      .activity-dot.yellow {
+        background: var(--warning);
+      }
+      .activity-dot.red {
+        background: var(--danger);
+      }
+
+      .activity-text {
+        font-size: 13px;
+        color: var(--text-secondary);
+        line-height: 1.5;
+      }
+
+      .activity-text strong {
+        color: var(--text-primary);
+        font-weight: 600;
+      }
+
+      .activity-time {
+        font-size: 11px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      /* Bottom Grid */
+      .bottom-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+      }
+
+      /* Top Users Mini */
+      .top-user-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .top-user-row:last-child {
+        border-bottom: none;
+      }
+
+      .top-user-rank {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: var(--content-bg);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--text-secondary);
+      }
+
+      .top-user-row:nth-child(1) .top-user-rank {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+      .top-user-row:nth-child(2) .top-user-rank {
+        background: var(--info-light);
+        color: var(--info);
+      }
+      .top-user-row:nth-child(3) .top-user-rank {
+        background: var(--warning-light);
+        color: var(--warning);
+      }
+
+      .top-user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        object-fit: cover;
+      }
+
+      .top-user-info {
+        flex: 1;
+      }
+      .top-user-name {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .top-user-email {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .top-user-value {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      /* ============================================
+     Users Page
+     ============================================ */
+      .users-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .users-toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .search-box {
+        position: relative;
+      }
+
+      .search-box input {
+        width: 280px;
+        padding: 10px 14px 10px 40px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 13px;
+        background: var(--card-bg);
+        color: var(--text-primary);
+        transition: all var(--transition);
+        outline: none;
+      }
+
+      .search-box input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-light);
+      }
+
+      .search-box i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-muted);
+        font-size: 14px;
+      }
+
+      .filter-btn {
+        padding: 10px 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--card-bg);
+        color: var(--text-secondary);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all var(--transition);
+      }
+
+      .filter-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .btn-primary {
+        padding: 10px 20px;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all var(--transition);
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        transform: translateY(-1px);
+        box-shadow: var(--shadow-md);
+      }
+
+      /* Table */
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead th {
+        text-align: left;
+        padding: 14px 18px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+        background: var(--content-bg);
+        border-bottom: 1px solid var(--border);
+        white-space: nowrap;
+      }
+
+      tbody td {
+        padding: 16px 18px;
+        font-size: 13px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      tbody tr {
+        transition: background var(--transition);
+      }
+
+      tbody tr:hover {
+        background: rgba(16, 185, 129, 0.03);
+      }
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .user-cell-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+
+      .user-cell-name {
+        font-weight: 600;
+      }
+
+      .role-badge {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+      }
+
+      .role-badge.admin {
+        background: var(--purple-light);
+        color: var(--purple);
+      }
+      .role-badge.editor {
+        background: var(--info-light);
+        color: var(--info);
+      }
+      .role-badge.viewer {
+        background: var(--warning-light);
+        color: var(--warning);
+      }
+
+      .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .status-badge::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+      }
+
+      .status-badge.active {
+        color: var(--accent);
+      }
+      .status-badge.active::before {
+        background: var(--accent);
+      }
+      .status-badge.inactive {
+        color: var(--danger);
+      }
+      .status-badge.inactive::before {
+        background: var(--danger);
+      }
+      .status-badge.pending {
+        color: var(--warning);
+      }
+      .status-badge.pending::before {
+        background: var(--warning);
+      }
+
+      .action-btns {
+        display: flex;
+        gap: 6px;
+      }
+
+      .action-btn {
+        width: 32px;
+        height: 32px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        color: var(--text-secondary);
+        transition: all var(--transition);
+      }
+
+      .action-btn:hover {
+        border-color: transparent;
+      }
+      .action-btn.view:hover {
+        background: var(--info-light);
+        color: var(--info);
+      }
+      .action-btn.edit:hover {
+        background: var(--accent-light);
+        color: var(--accent);
+      }
+      .action-btn.delete:hover {
+        background: var(--danger-light);
+        color: var(--danger);
+      }
+
+      /* Pagination */
+      .table-footer {
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-top: 1px solid var(--border);
+      }
+
+      .table-footer-info {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .pagination {
+        display: flex;
+        gap: 4px;
+      }
+
+      .page-btn {
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        font-family: inherit;
+        transition: all var(--transition);
+      }
+
+      .page-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .page-btn.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+
+      /* ============================================
+     Settings Page
+     ============================================ */
+      .settings-grid {
+        display: grid;
+        grid-template-columns: 240px 1fr;
+        gap: 24px;
+      }
+
+      .settings-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .settings-tab {
+        padding: 11px 16px;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: all var(--transition);
+        border: none;
+        background: transparent;
+        font-family: inherit;
+        text-align: left;
+        width: 100%;
+      }
+
+      .settings-tab:hover {
+        background: var(--card-bg);
+        color: var(--text-primary);
+      }
+      .settings-tab.active {
+        background: var(--accent-light);
+        color: var(--accent);
+        font-weight: 600;
+      }
+
+      .settings-form-card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        border: 1px solid var(--border);
+        padding: 32px;
+      }
+
+      .settings-form-card h3 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 18px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+
+      .settings-form-card .subtitle {
+        font-size: 13px;
+        color: var(--text-muted);
+        margin-bottom: 28px;
+      }
+
+      .form-group {
+        margin-bottom: 22px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 8px;
+      }
+
+      .form-group .hint {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 6px;
+      }
+
+      .form-input {
+        width: 100%;
+        padding: 11px 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--text-primary);
+        background: var(--card-bg);
+        transition: all var(--transition);
+        outline: none;
+      }
+
+      .form-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-light);
+      }
+
+      textarea.form-input {
+        resize: vertical;
+        min-height: 100px;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+
+      .avatar-upload {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 28px;
+      }
+
+      .avatar-upload-preview {
+        width: 80px;
+        height: 80px;
+        border-radius: 16px;
+        object-fit: cover;
+        border: 3px solid var(--border);
+      }
+
+      .avatar-upload-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .btn-secondary {
+        padding: 9px 18px;
+        background: transparent;
+        color: var(--text-secondary);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--text-muted);
+        color: var(--text-primary);
+      }
+
+      .btn-danger-outline {
+        padding: 9px 18px;
+        background: transparent;
+        color: var(--danger);
+        border: 1px solid var(--danger);
+        border-radius: var(--radius-sm);
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all var(--transition);
+      }
+
+      .btn-danger-outline:hover {
+        background: var(--danger-light);
+      }
+
+      .form-actions {
+        display: flex;
+        gap: 12px;
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--border);
+      }
+
+      /* Toggle Switch */
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .toggle-row:last-child {
+        border-bottom: none;
+      }
+
+      .toggle-label {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .toggle-desc {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .toggle-switch {
+        width: 44px;
+        height: 24px;
+        background: var(--border);
+        border-radius: 12px;
+        position: relative;
+        cursor: pointer;
+        transition: background var(--transition);
+        flex-shrink: 0;
+      }
+
+      .toggle-switch.active {
+        background: var(--accent);
+      }
+
+      .toggle-switch::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 18px;
+        height: 18px;
+        background: #fff;
+        border-radius: 50%;
+        transition: transform var(--transition);
+        box-shadow: var(--shadow-sm);
+      }
+
+      .toggle-switch.active::after {
+        transform: translateX(20px);
+      }
+
+      /* ============================================
+     Toast Notification
+     ============================================ */
+      .toast-container {
+        position: fixed;
+        top: 24px;
+        right: 24px;
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .toast {
+        padding: 14px 20px;
+        background: var(--sidebar-bg);
+        color: #fff;
+        border-radius: var(--radius-sm);
+        font-size: 13px;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: var(--shadow-lg);
+        animation:
+          toastIn 0.35s ease,
+          toastOut 0.35s ease 2.6s forwards;
+        min-width: 280px;
+      }
+
+      .toast.success {
+        border-left: 3px solid var(--accent);
+      }
+      .toast.error {
+        border-left: 3px solid var(--danger);
+      }
+      .toast.info {
+        border-left: 3px solid var(--info);
+      }
+
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translateX(40px);
+        }
+        to {
+          opacity: 1;
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes toastOut {
+        from {
+          opacity: 1;
+          transform: translateX(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateX(40px);
+        }
+      }
+
+      /* ============================================
+     Modal
+     ============================================ */
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        backdrop-filter: blur(4px);
+      }
+
+      .modal-overlay.show {
+        display: flex;
+      }
+
+      .modal {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-lg);
+        width: 90%;
+        max-width: 480px;
+        animation: fadeUp 0.3s ease;
+      }
+
+      .modal-header {
+        padding: 20px 24px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .modal-header h3 {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+      }
+
+      .modal-close {
+        width: 32px;
+        height: 32px;
+        border: none;
+        background: var(--content-bg);
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-secondary);
+        transition: all var(--transition);
+      }
+
+      .modal-close:hover {
+        background: var(--danger-light);
+        color: var(--danger);
+      }
+
+      .modal-body {
+        padding: 24px;
+        font-size: 14px;
+        color: var(--text-secondary);
+        line-height: 1.6;
+      }
+
+      .modal-footer {
+        padding: 16px 24px;
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+      }
+
+      /* ============================================
+     Mobile Overlay
+     ============================================ */
+      .sidebar-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.4);
+        z-index: 90;
+      }
+
+      /* ============================================
+     Responsive
+     ============================================ */
+      @media (max-width: 1024px) {
+        .stats-grid {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .charts-grid {
+          grid-template-columns: 1fr;
+        }
+        .bottom-grid {
+          grid-template-columns: 1fr;
+        }
+        .settings-grid {
+          grid-template-columns: 1fr;
+        }
+        .settings-tabs {
+          flex-direction: row;
+          overflow-x: auto;
+          gap: 4px;
+          padding-bottom: 4px;
+        }
+        .settings-tab {
+          white-space: nowrap;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .sidebar {
+          transform: translateX(-100%);
+          width: var(--sidebar-width) !important;
+        }
+        .sidebar.mobile-open {
+          transform: translateX(0);
+        }
+        .sidebar.mobile-open ~ .sidebar-overlay {
+          display: block;
+        }
+        .main-wrapper {
+          margin-left: 0 !important;
+        }
+        .content {
+          padding: 16px;
+        }
+        .header {
+          padding: 0 16px;
+        }
+        .header-search {
+          display: none;
+        }
+        .header-profile-info {
+          display: none;
+        }
+        .stats-grid {
+          grid-template-columns: 1fr 1fr;
+          gap: 12px;
+        }
+        .welcome-banner {
+          padding: 24px;
+        }
+        .welcome-date {
+          display: none;
+        }
+        .welcome-banner h2 {
+          font-size: 20px;
+        }
+        .users-toolbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .search-box input {
+          width: 100%;
+        }
+        .form-row {
+          grid-template-columns: 1fr;
+        }
+        .stat-value {
+          font-size: 24px;
+        }
+      }
+
+      @media (max-width: 480px) {
+        .stats-grid {
+          grid-template-columns: 1fr;
+        }
+        .action-btns {
+          flex-wrap: wrap;
+        }
+      }
+
+      /* ============================================
+     Reduced Motion
+     ============================================ */
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--border);
+        border-radius: 3px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: var(--text-muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-layout">
+      <!-- Sidebar Component -->
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+          <div class="brand-icon">N</div>
+          <span class="brand-text">Nexus</span>
+        </div>
+        <nav class="sidebar-nav">
+          <div class="nav-section-label">Main</div>
+          <a
+            class="nav-item active"
+            data-page="dashboard"
+            onclick="navigateTo('dashboard')"
+          >
+            <i class="fas fa-th-large"></i>
+            <span>Dashboard</span>
+          </a>
+          <a class="nav-item" data-page="users" onclick="navigateTo('users')">
+            <i class="fas fa-users"></i>
+            <span>Users</span>
+            <span class="badge">24</span>
+          </a>
+          <div class="nav-section-label">Management</div>
+          <a
+            class="nav-item"
+            data-page="settings"
+            onclick="navigateTo('settings')"
+          >
+            <i class="fas fa-cog"></i>
+            <span>Settings</span>
+          </a>
+          <a
+            class="nav-item"
+            onclick="showToast('Analytics module coming soon', 'info')"
+          >
+            <i class="fas fa-chart-bar"></i>
+            <span>Analytics</span>
+          </a>
+          <a
+            class="nav-item"
+            onclick="showToast('Messages module coming soon', 'info')"
+          >
+            <i class="fas fa-envelope"></i>
+            <span>Messages</span>
+            <span class="badge">3</span>
+          </a>
+          <div class="nav-section-label">Other</div>
+          <a
+            class="nav-item"
+            onclick="showToast('You have been logged out (UI only)', 'success')"
+          >
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <div class="sidebar-user">
+            <div class="sidebar-user-avatar">AK</div>
+            <div class="sidebar-user-info">
+              <div class="sidebar-user-name">Alex Kennedy</div>
+              <div class="sidebar-user-role">Super Admin</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <div
+        class="sidebar-overlay"
+        id="sidebarOverlay"
+        onclick="closeMobileSidebar()"
+      ></div>
+
+      <!-- Main Content -->
+      <div class="main-wrapper">
+        <!-- Header Component -->
+        <header class="header">
+          <div class="header-left">
+            <button
+              class="sidebar-toggle"
+              id="sidebarToggle"
+              onclick="toggleSidebar()"
+              aria-label="Toggle sidebar"
+            >
+              <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="page-title" id="pageTitle">Dashboard</h1>
+          </div>
+          <div class="header-right">
+            <div class="header-search">
+              <i class="fas fa-search"></i>
+              <input
+                type="text"
+                placeholder="Search anything..."
+                aria-label="Search"
+              />
+            </div>
+            <button
+              class="header-icon-btn"
+              onclick="showToast('No new notifications', 'info')"
+              aria-label="Notifications"
+            >
+              <i class="fas fa-bell"></i>
+              <span class="notif-dot"></span>
+            </button>
+            <button
+              class="header-icon-btn"
+              onclick="toggleThemeHint()"
+              aria-label="Theme"
+            >
+              <i class="fas fa-moon"></i>
+            </button>
+            <div class="header-divider"></div>
+            <div class="header-profile" onclick="navigateTo('settings')">
+              <img
+                src="https://picsum.photos/seed/admin-avatar/100/100.jpg"
+                alt="Profile"
+              />
+              <div class="header-profile-info">
+                <div class="header-profile-name">Alex Kennedy</div>
+                <div class="header-profile-role">Super Admin</div>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- Content Area -->
+        <main class="content">
+          <!-- ===== Dashboard Page ===== -->
+          <div class="page active" id="page-dashboard">
+            <div class="welcome-banner">
+              <h2>Welcome back, Alex</h2>
+              <p>
+                Here's what's happening with your platform today. Everything is
+                running smoothly.
+              </p>
+              <div class="welcome-date">
+                <div class="day" id="currentDay"></div>
+                <div class="month-year" id="currentMonthYear"></div>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-header">
+                  <div class="stat-icon"><i class="fas fa-users"></i></div>
+                  <div class="stat-trend up">
+                    <i class="fas fa-arrow-up"></i> 12.5%
+                  </div>
+                </div>
+                <div class="stat-value">24,521</div>
+                <div class="stat-label">Total Users</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-header">
+                  <div class="stat-icon">
+                    <i class="fas fa-shopping-cart"></i>
+                  </div>
+                  <div class="stat-trend up">
+                    <i class="fas fa-arrow-up"></i> 8.2%
+                  </div>
+                </div>
+                <div class="stat-value">1,847</div>
+                <div class="stat-label">Total Orders</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-header">
+                  <div class="stat-icon">
+                    <i class="fas fa-dollar-sign"></i>
+                  </div>
+                  <div class="stat-trend up">
+                    <i class="fas fa-arrow-up"></i> 23.1%
+                  </div>
+                </div>
+                <div class="stat-value">$89,432</div>
+                <div class="stat-label">Total Revenue</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-header">
+                  <div class="stat-icon"><i class="fas fa-eye"></i></div>
+                  <div class="stat-trend down">
+                    <i class="fas fa-arrow-down"></i> 3.4%
+                  </div>
+                </div>
+                <div class="stat-value">142.8K</div>
+                <div class="stat-label">Page Visits</div>
+              </div>
+            </div>
+
+            <div class="charts-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Revenue Overview</h3>
+                  <div class="card-actions">
+                    <button
+                      class="card-action-btn active"
+                      onclick="updateRevenueChart('week', this)"
+                    >
+                      Week
+                    </button>
+                    <button
+                      class="card-action-btn"
+                      onclick="updateRevenueChart('month', this)"
+                    >
+                      Month
+                    </button>
+                    <button
+                      class="card-action-btn"
+                      onclick="updateRevenueChart('year', this)"
+                    >
+                      Year
+                    </button>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="revenueChart"></canvas>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Traffic Sources</h3>
+                </div>
+                <div class="card-body">
+                  <div class="chart-container">
+                    <canvas id="trafficChart"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bottom-grid">
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Recent Activity</h3>
+                  <button
+                    class="card-action-btn"
+                    onclick="showToast('Activity log opened', 'info')"
+                  >
+                    View All
+                  </button>
+                </div>
+                <div class="card-body">
+                  <div class="activity-list" id="activityList"></div>
+                </div>
+              </div>
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Top Performers</h3>
+                </div>
+                <div class="card-body">
+                  <div id="topUsersList"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== Users Page ===== -->
+          <div class="page" id="page-users">
+            <div class="users-toolbar">
+              <div class="users-toolbar-left">
+                <div class="search-box">
+                  <i class="fas fa-search"></i>
+                  <input
+                    type="text"
+                    id="userSearch"
+                    placeholder="Search by name, email, or role..."
+                    oninput="filterUsers()"
+                    aria-label="Search users"
+                  />
+                </div>
+                <button class="filter-btn" onclick="cycleRoleFilter()">
+                  <i class="fas fa-filter"></i>
+                  <span id="filterLabel">All Roles</span>
+                </button>
+              </div>
+              <button
+                class="btn-primary"
+                onclick="showToast('Add User form would open here', 'info')"
+              >
+                <i class="fas fa-plus"></i>
+                Add User
+              </button>
+            </div>
+
+            <div class="card">
+              <div class="table-wrapper">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>User</th>
+                      <th>Email</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Joined</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+              <div class="table-footer">
+                <div class="table-footer-info" id="tableInfo">
+                  Showing 1-10 of 24 users
+                </div>
+                <div class="pagination" id="pagination"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ===== Settings Page ===== -->
+          <div class="page" id="page-settings">
+            <div class="settings-grid">
+              <div class="settings-tabs">
+                <button
+                  class="settings-tab active"
+                  onclick="switchSettingsTab('profile', this)"
+                >
+                  <i class="fas fa-user"></i> Profile
+                </button>
+                <button
+                  class="settings-tab"
+                  onclick="switchSettingsTab('security', this)"
+                >
+                  <i class="fas fa-shield-alt"></i> Security
+                </button>
+                <button
+                  class="settings-tab"
+                  onclick="switchSettingsTab('notifications', this)"
+                >
+                  <i class="fas fa-bell"></i> Notifications
+                </button>
+                <button
+                  class="settings-tab"
+                  onclick="switchSettingsTab('appearance', this)"
+                >
+                  <i class="fas fa-palette"></i> Appearance
+                </button>
+              </div>
+
+              <!-- Profile Tab -->
+              <div class="settings-panel active" id="settings-profile">
+                <div class="settings-form-card">
+                  <h3>Profile Information</h3>
+                  <p class="subtitle">
+                    Update your account profile information and email address.
+                  </p>
+                  <div class="avatar-upload">
+                    <img
+                      class="avatar-upload-preview"
+                      src="https://picsum.photos/seed/admin-avatar/200/200.jpg"
+                      alt="Avatar"
+                    />
+                    <div class="avatar-upload-actions">
+                      <button
+                        class="btn-secondary"
+                        onclick="
+                          showToast('Photo upload would open here', 'info')
+                        "
+                      >
+                        <i class="fas fa-camera"></i> Change Photo
+                      </button>
+                      <button
+                        class="btn-danger-outline"
+                        onclick="showToast('Photo removed', 'success')"
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="settingsFirstName">First Name</label>
+                      <input
+                        class="form-input"
+                        type="text"
+                        id="settingsFirstName"
+                        value="Alex"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="settingsLastName">Last Name</label>
+                      <input
+                        class="form-input"
+                        type="text"
+                        id="settingsLastName"
+                        value="Kennedy"
+                      />
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="settingsEmail">Email Address</label>
+                    <input
+                      class="form-input"
+                      type="email"
+                      id="settingsEmail"
+                      value="alex.kennedy@nexus.io"
+                    />
+                    <div class="hint">
+                      We'll never share your email with anyone else.
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="settingsBio">Bio</label>
+                    <textarea
+                      class="form-input"
+                      id="settingsBio"
+                      placeholder="Tell us about yourself..."
+                    >
+Full-stack developer and platform architect with 8+ years of experience building scalable web applications.</textarea
+                    >
+                  </div>
+                  <div class="form-group">
+                    <label for="settingsPhone">Phone Number</label>
+                    <input
+                      class="form-input"
+                      type="tel"
+                      id="settingsPhone"
+                      value="+1 (555) 123-4567"
+                    />
+                  </div>
+                  <div class="form-actions">
+                    <button
+                      class="btn-primary"
+                      onclick="
+                        showToast('Profile saved successfully', 'success')
+                      "
+                    >
+                      <i class="fas fa-check"></i> Save Changes
+                    </button>
+                    <button
+                      class="btn-secondary"
+                      onclick="showToast('Changes discarded', 'info')"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Security Tab -->
+              <div
+                class="settings-panel"
+                id="settings-security"
+                style="display: none"
+              >
+                <div class="settings-form-card">
+                  <h3>Change Password</h3>
+                  <p class="subtitle">
+                    Ensure your account is using a strong password.
+                  </p>
+                  <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <input
+                      class="form-input"
+                      type="password"
+                      id="currentPassword"
+                      placeholder="Enter current password"
+                    />
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label for="newPassword">New Password</label>
+                      <input
+                        class="form-input"
+                        type="password"
+                        id="newPassword"
+                        placeholder="Enter new password"
+                      />
+                    </div>
+                    <div class="form-group">
+                      <label for="confirmPassword">Confirm Password</label>
+                      <input
+                        class="form-input"
+                        type="password"
+                        id="confirmPassword"
+                        placeholder="Confirm new password"
+                      />
+                    </div>
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn-primary" onclick="handlePasswordSave()">
+                      <i class="fas fa-lock"></i> Update Password
+                    </button>
+                    <button
+                      class="btn-secondary"
+                      onclick="showToast('Cancelled', 'info')"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+                <div class="settings-form-card" style="margin-top: 20px">
+                  <h3>Two-Factor Authentication</h3>
+                  <p class="subtitle">
+                    Add an extra layer of security to your account.
+                  </p>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">Enable 2FA</div>
+                      <div class="toggle-desc">
+                        Use an authenticator app for verification
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch"
+                      onclick="
+                        this.classList.toggle('active');
+                        showToast('2FA setting updated', 'success');
+                      "
+                    ></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">SMS Verification</div>
+                      <div class="toggle-desc">
+                        Receive codes via SMS as backup method
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch active"
+                      onclick="
+                        this.classList.toggle('active');
+                        showToast('SMS verification updated', 'success');
+                      "
+                    ></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Notifications Tab -->
+              <div
+                class="settings-panel"
+                id="settings-notifications"
+                style="display: none"
+              >
+                <div class="settings-form-card">
+                  <h3>Notification Preferences</h3>
+                  <p class="subtitle">
+                    Choose what notifications you want to receive.
+                  </p>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">Email Notifications</div>
+                      <div class="toggle-desc">
+                        Receive email updates about your account
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch active"
+                      onclick="this.classList.toggle('active')"
+                    ></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">Push Notifications</div>
+                      <div class="toggle-desc">
+                        Receive push notifications in your browser
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch"
+                      onclick="this.classList.toggle('active')"
+                    ></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">New User Alerts</div>
+                      <div class="toggle-desc">
+                        Get notified when new users register
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch active"
+                      onclick="this.classList.toggle('active')"
+                    ></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">Order Notifications</div>
+                      <div class="toggle-desc">
+                        Alerts for new orders and status changes
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch active"
+                      onclick="this.classList.toggle('active')"
+                    ></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">Weekly Report</div>
+                      <div class="toggle-desc">
+                        Receive a weekly summary of platform activity
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch"
+                      onclick="this.classList.toggle('active')"
+                    ></div>
+                  </div>
+                  <div class="form-actions">
+                    <button
+                      class="btn-primary"
+                      onclick="
+                        showToast('Notification preferences saved', 'success')
+                      "
+                    >
+                      <i class="fas fa-check"></i> Save Preferences
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Appearance Tab -->
+              <div
+                class="settings-panel"
+                id="settings-appearance"
+                style="display: none"
+              >
+                <div class="settings-form-card">
+                  <h3>Appearance Settings</h3>
+                  <p class="subtitle">
+                    Customize how the dashboard looks and feels.
+                  </p>
+                  <div class="form-group">
+                    <label>Theme</label>
+                    <div style="display: flex; gap: 12px; margin-top: 8px">
+                      <div
+                        style="
+                          width: 80px;
+                          height: 60px;
+                          border-radius: 10px;
+                          background: #f4f5f7;
+                          border: 2px solid var(--accent);
+                          cursor: pointer;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          font-size: 11px;
+                          font-weight: 600;
+                          color: var(--text-secondary);
+                        "
+                      >
+                        Light
+                      </div>
+                      <div
+                        style="
+                          width: 80px;
+                          height: 60px;
+                          border-radius: 10px;
+                          background: #1a1d23;
+                          border: 2px solid var(--border);
+                          cursor: pointer;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          font-size: 11px;
+                          font-weight: 600;
+                          color: var(--text-muted);
+                        "
+                        onclick="showToast('Dark theme coming soon', 'info')"
+                      >
+                        Dark
+                      </div>
+                      <div
+                        style="
+                          width: 80px;
+                          height: 60px;
+                          border-radius: 10px;
+                          background: linear-gradient(
+                            135deg,
+                            #f4f5f7 50%,
+                            #1a1d23 50%
+                          );
+                          border: 2px solid var(--border);
+                          cursor: pointer;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          font-size: 11px;
+                          font-weight: 600;
+                          color: var(--text-muted);
+                        "
+                        onclick="showToast('Auto theme coming soon', 'info')"
+                      >
+                        Auto
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="accentColor">Accent Color</label>
+                    <div style="display: flex; gap: 10px; margin-top: 8px">
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 8px;
+                          background: #10b981;
+                          cursor: pointer;
+                          border: 3px solid var(--accent);
+                          box-shadow:
+                            0 0 0 2px #fff,
+                            0 0 0 4px var(--accent);
+                        "
+                      ></div>
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 8px;
+                          background: #3b82f6;
+                          cursor: pointer;
+                          border: 2px solid transparent;
+                        "
+                        onclick="showToast('Blue accent coming soon', 'info')"
+                      ></div>
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 8px;
+                          background: #8b5cf6;
+                          cursor: pointer;
+                          border: 2px solid transparent;
+                        "
+                        onclick="showToast('Purple accent coming soon', 'info')"
+                      ></div>
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 8px;
+                          background: #ef4444;
+                          cursor: pointer;
+                          border: 2px solid transparent;
+                        "
+                        onclick="showToast('Red accent coming soon', 'info')"
+                      ></div>
+                      <div
+                        style="
+                          width: 32px;
+                          height: 32px;
+                          border-radius: 8px;
+                          background: #f59e0b;
+                          cursor: pointer;
+                          border: 2px solid transparent;
+                        "
+                        onclick="showToast('Amber accent coming soon', 'info')"
+                      ></div>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label for="fontSize">Font Size</label>
+                    <select
+                      class="form-input"
+                      id="fontSize"
+                      style="cursor: pointer"
+                    >
+                      <option>Small (13px)</option>
+                      <option selected>Medium (14px)</option>
+                      <option>Large (16px)</option>
+                    </select>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">Compact Sidebar</div>
+                      <div class="toggle-desc">
+                        Show icons only in the sidebar by default
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch"
+                      id="compactSidebarToggle"
+                      onclick="toggleCompactSidebar(this)"
+                    ></div>
+                  </div>
+                  <div class="toggle-row">
+                    <div>
+                      <div class="toggle-label">Animations</div>
+                      <div class="toggle-desc">
+                        Enable smooth transitions and animations
+                      </div>
+                    </div>
+                    <div
+                      class="toggle-switch active"
+                      onclick="this.classList.toggle('active')"
+                    ></div>
+                  </div>
+                  <div class="form-actions">
+                    <button
+                      class="btn-primary"
+                      onclick="
+                        showToast('Appearance settings saved', 'success')
+                      "
+                    >
+                      <i class="fas fa-check"></i> Save Settings
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal-overlay" id="deleteModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Confirm Deletion</h3>
+          <button class="modal-close" onclick="closeModal('deleteModal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body">
+          Are you sure you want to delete <strong id="deleteUserName"></strong>?
+          This action cannot be undone.
+        </div>
+        <div class="modal-footer">
+          <button class="btn-secondary" onclick="closeModal('deleteModal')">
+            Cancel
+          </button>
+          <button
+            class="btn-primary"
+            style="background: var(--danger)"
+            onclick="confirmDelete()"
+          >
+            <i class="fas fa-trash"></i> Delete
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- View User Modal -->
+    <div class="modal-overlay" id="viewModal">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>User Details</h3>
+          <button class="modal-close" onclick="closeModal('viewModal')">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        <div class="modal-body" id="viewModalBody"></div>
+        <div class="modal-footer">
+          <button class="btn-secondary" onclick="closeModal('viewModal')">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // ============================================
+      // Mock Data Service (simulates Angular service)
+      // ============================================
+      const MockDataService = {
+        users: [
+          {
+            id: 1,
+            name: "Ahmed Hassan",
+            email: "ahmed@test.com",
+            role: "Admin",
+            status: "active",
+            joined: "2024-01-15",
+            avatar: "ahmed-1",
+          },
+          {
+            id: 2,
+            name: "Sara Mitchell",
+            email: "sara.m@test.com",
+            role: "Editor",
+            status: "active",
+            joined: "2024-02-03",
+            avatar: "sara-2",
+          },
+          {
+            id: 3,
+            name: "James Wilson",
+            email: "j.wilson@test.com",
+            role: "Viewer",
+            status: "inactive",
+            joined: "2024-02-18",
+            avatar: "james-3",
+          },
+          {
+            id: 4,
+            name: "Fatima Al-Rashid",
+            email: "fatima.ar@test.com",
+            role: "Admin",
+            status: "active",
+            joined: "2024-03-01",
+            avatar: "fatima-4",
+          },
+          {
+            id: 5,
+            name: "Carlos Rivera",
+            email: "carlos.r@test.com",
+            role: "Editor",
+            status: "pending",
+            joined: "2024-03-12",
+            avatar: "carlos-5",
+          },
+          {
+            id: 6,
+            name: "Emily Chen",
+            email: "emily.c@test.com",
+            role: "Viewer",
+            status: "active",
+            joined: "2024-03-22",
+            avatar: "emily-6",
+          },
+          {
+            id: 7,
+            name: "Omar Benali",
+            email: "omar.b@test.com",
+            role: "Editor",
+            status: "active",
+            joined: "2024-04-05",
+            avatar: "omar-7",
+          },
+          {
+            id: 8,
+            name: "Lisa Thompson",
+            email: "lisa.t@test.com",
+            role: "Viewer",
+            status: "inactive",
+            joined: "2024-04-14",
+            avatar: "lisa-8",
+          },
+          {
+            id: 9,
+            name: "Raj Patel",
+            email: "raj.p@test.com",
+            role: "Admin",
+            status: "active",
+            joined: "2024-04-28",
+            avatar: "raj-9",
+          },
+          {
+            id: 10,
+            name: "Maria Gonzalez",
+            email: "maria.g@test.com",
+            role: "Editor",
+            status: "active",
+            joined: "2024-05-06",
+            avatar: "maria-10",
+          },
+          {
+            id: 11,
+            name: "David Kim",
+            email: "david.k@test.com",
+            role: "Viewer",
+            status: "pending",
+            joined: "2024-05-15",
+            avatar: "david-11",
+          },
+          {
+            id: 12,
+            name: "Sophie Laurent",
+            email: "sophie.l@test.com",
+            role: "Editor",
+            status: "active",
+            joined: "2024-05-22",
+            avatar: "sophie-12",
+          },
+          {
+            id: 13,
+            name: "Yuki Tanaka",
+            email: "yuki.t@test.com",
+            role: "Viewer",
+            status: "active",
+            joined: "2024-06-01",
+            avatar: "yuki-13",
+          },
+          {
+            id: 14,
+            name: "Nathan Brooks",
+            email: "nathan.b@test.com",
+            role: "Admin",
+            status: "active",
+            joined: "2024-06-10",
+            avatar: "nathan-14",
+          },
+          {
+            id: 15,
+            name: "Aisha Mohammed",
+            email: "aisha.m@test.com",
+            role: "Editor",
+            status: "inactive",
+            joined: "2024-06-18",
+            avatar: "aisha-15",
+          },
+          {
+            id: 16,
+            name: "Lucas Silva",
+            email: "lucas.s@test.com",
+            role: "Viewer",
+            status: "active",
+            joined: "2024-06-25",
+            avatar: "lucas-16",
+          },
+          {
+            id: 17,
+            name: "Hannah Fischer",
+            email: "hannah.f@test.com",
+            role: "Editor",
+            status: "active",
+            joined: "2024-07-03",
+            avatar: "hannah-17",
+          },
+          {
+            id: 18,
+            name: "Kwame Asante",
+            email: "kwame.a@test.com",
+            role: "Admin",
+            status: "active",
+            joined: "2024-07-11",
+            avatar: "kwame-18",
+          },
+          {
+            id: 19,
+            name: "Irina Volkov",
+            email: "irina.v@test.com",
+            role: "Viewer",
+            status: "pending",
+            joined: "2024-07-19",
+            avatar: "irina-19",
+          },
+          {
+            id: 20,
+            name: "Ethan Murphy",
+            email: "ethan.m@test.com",
+            role: "Editor",
+            status: "active",
+            joined: "2024-07-28",
+            avatar: "ethan-20",
+          },
+          {
+            id: 21,
+            name: "Priya Sharma",
+            email: "priya.s@test.com",
+            role: "Viewer",
+            status: "active",
+            joined: "2024-08-05",
+            avatar: "priya-21",
+          },
+          {
+            id: 22,
+            name: "Marco Rossi",
+            email: "marco.r@test.com",
+            role: "Admin",
+            status: "active",
+            joined: "2024-08-13",
+            avatar: "marco-22",
+          },
+          {
+            id: 23,
+            name: "Zara Khan",
+            email: "zara.k@test.com",
+            role: "Editor",
+            status: "inactive",
+            joined: "2024-08-21",
+            avatar: "zara-23",
+          },
+          {
+            id: 24,
+            name: "Oliver Wright",
+            email: "oliver.w@test.com",
+            role: "Viewer",
+            status: "active",
+            joined: "2024-08-29",
+            avatar: "oliver-24",
+          },
+        ],
+
+        activities: [
+          {
+            text: "<strong>Ahmed Hassan</strong> updated the payment settings",
+            time: "2 minutes ago",
+            color: "green",
+          },
+          {
+            text: "<strong>Sara Mitchell</strong> created a new blog post",
+            time: "15 minutes ago",
+            color: "blue",
+          },
+          {
+            text: "<strong>Carlos Rivera</strong> requested account verification",
+            time: "1 hour ago",
+            color: "yellow",
+          },
+          {
+            text: "<strong>Fatima Al-Rashid</strong> deleted a deprecated API key",
+            time: "2 hours ago",
+            color: "red",
+          },
+          {
+            text: "<strong>James Wilson</strong> exported the monthly report",
+            time: "3 hours ago",
+            color: "blue",
+          },
+          {
+            text: "<strong>Emily Chen</strong> added 3 new team members",
+            time: "5 hours ago",
+            color: "green",
+          },
+        ],
+
+        topUsers: [
+          {
+            name: "Ahmed Hassan",
+            email: "ahmed@test.com",
+            value: "$12,430",
+            avatar: "ahmed-1",
+          },
+          {
+            name: "Fatima Al-Rashid",
+            email: "fatima.ar@test.com",
+            value: "$9,870",
+            avatar: "fatima-4",
+          },
+          {
+            name: "Raj Patel",
+            email: "raj.p@test.com",
+            value: "$8,240",
+            avatar: "raj-9",
+          },
+          {
+            name: "Sara Mitchell",
+            email: "sara.m@test.com",
+            value: "$7,510",
+            avatar: "sara-2",
+          },
+          {
+            name: "Marco Rossi",
+            email: "marco.r@test.com",
+            value: "$6,890",
+            avatar: "marco-22",
+          },
+        ],
+
+        chartData: {
+          week: {
+            labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+            data: [4200, 5800, 4900, 7200, 6100, 8400, 7600],
+            data2: [3100, 4200, 3600, 5400, 4800, 6200, 5800],
+          },
+          month: {
+            labels: ["Week 1", "Week 2", "Week 3", "Week 4"],
+            data: [28400, 35200, 31800, 42100],
+            data2: [21200, 28600, 25400, 33800],
+          },
+          year: {
+            labels: [
+              "Jan",
+              "Feb",
+              "Mar",
+              "Apr",
+              "May",
+              "Jun",
+              "Jul",
+              "Aug",
+              "Sep",
+              "Oct",
+              "Nov",
+              "Dec",
+            ],
+            data: [
+              42000, 48000, 51000, 47000, 55000, 62000, 58000, 67000, 72000,
+              69000, 78000, 89000,
+            ],
+            data2: [
+              34000, 38000, 42000, 39000, 44000, 51000, 48000, 55000, 60000,
+              57000, 64000, 72000,
+            ],
+          },
+        },
+      };
+
+      // ============================================
+      // Router (simulates Angular Router)
+      // ============================================
+      let currentPage = "dashboard";
+      const pageTitles = {
+        dashboard: "Dashboard",
+        users: "Users",
+        settings: "Settings",
+      };
+
+      function navigateTo(page) {
+        // Deactivate all pages
+        document
+          .querySelectorAll(".page")
+          .forEach((p) => p.classList.remove("active"));
+        document
+          .querySelectorAll(".nav-item")
+          .forEach((n) => n.classList.remove("active"));
+
+        // Activate target page
+        const targetPage = document.getElementById("page-" + page);
+        if (targetPage) {
+          targetPage.classList.add("active");
+          // Re-trigger animation
+          targetPage.style.animation = "none";
+          targetPage.offsetHeight; // force reflow
+          targetPage.style.animation = "";
+        }
+
+        // Activate nav item
+        const navItem = document.querySelector(
+          `.nav-item[data-page="${page}"]`,
+        );
+        if (navItem) navItem.classList.add("active");
+
+        // Update header title
+        document.getElementById("pageTitle").textContent =
+          pageTitles[page] || page;
+
+        currentPage = page;
+
+        // Close mobile sidebar
+        closeMobileSidebar();
+
+        // Initialize charts if dashboard
+        if (page === "dashboard") {
+          setTimeout(() => {
+            initRevenueChart();
+            initTrafficChart();
+          }, 50);
+        }
+
+        // Render users table if users page
+        if (page === "users") {
+          renderUsersTable();
+        }
+      }
+
+      // ============================================
+      // Sidebar Toggle
+      // ============================================
+      let sidebarCollapsed = false;
+      let isMobile = () => window.innerWidth <= 768;
+
+      function toggleSidebar() {
+        if (isMobile()) {
+          document.getElementById("sidebar").classList.toggle("mobile-open");
+        } else {
+          sidebarCollapsed = !sidebarCollapsed;
+          document
+            .getElementById("sidebar")
+            .classList.toggle("collapsed", sidebarCollapsed);
+          // Resize charts after transition
+          setTimeout(() => window.dispatchEvent(new Event("resize")), 300);
+        }
+      }
+
+      function closeMobileSidebar() {
+        document.getElementById("sidebar").classList.remove("mobile-open");
+      }
+
+      function toggleCompactSidebar(el) {
+        el.classList.toggle("active");
+        if (el.classList.contains("active") && !isMobile()) {
+          sidebarCollapsed = true;
+          document.getElementById("sidebar").classList.add("collapsed");
+        } else if (!isMobile()) {
+          sidebarCollapsed = false;
+          document.getElementById("sidebar").classList.remove("collapsed");
+        }
+        setTimeout(() => window.dispatchEvent(new Event("resize")), 300);
+      }
+
+      // ============================================
+      // Toast Notification System
+      // ============================================
+      function showToast(message, type = "info") {
+        const container = document.getElementById("toastContainer");
+        const toast = document.createElement("div");
+        toast.className = `toast ${type}`;
+        const icons = {
+          success: "fa-check-circle",
+          error: "fa-exclamation-circle",
+          info: "fa-info-circle",
+        };
+        toast.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${message}`;
+        container.appendChild(toast);
+        setTimeout(() => {
+          if (toast.parentNode) toast.remove();
+        }, 3000);
+      }
+
+      // ============================================
+      // Modal System
+      // ============================================
+      function openModal(id) {
+        document.getElementById(id).classList.add("show");
+      }
+
+      function closeModal(id) {
+        document.getElementById(id).classList.remove("show");
+      }
+
+      // Close modals on overlay click
+      document.querySelectorAll(".modal-overlay").forEach((overlay) => {
+        overlay.addEventListener("click", function (e) {
+          if (e.target === this) this.classList.remove("show");
+        });
+      });
+
+      // ============================================
+      // Charts
+      // ============================================
+      let revenueChartInstance = null;
+      let trafficChartInstance = null;
+      let currentChartPeriod = "week";
+
+      function initRevenueChart() {
+        const ctx = document.getElementById("revenueChart");
+        if (!ctx) return;
+
+        if (revenueChartInstance) revenueChartInstance.destroy();
+
+        const data = MockDataService.chartData[currentChartPeriod];
+
+        revenueChartInstance = new Chart(ctx, {
+          type: "line",
+          data: {
+            labels: data.labels,
+            datasets: [
+              {
+                label: "Revenue",
+                data: data.data,
+                borderColor: "#10b981",
+                backgroundColor: "rgba(16, 185, 129, 0.08)",
+                borderWidth: 2.5,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: "#10b981",
+                pointHoverBorderColor: "#fff",
+                pointHoverBorderWidth: 3,
+              },
+              {
+                label: "Expenses",
+                data: data.data2,
+                borderColor: "#3b82f6",
+                backgroundColor: "rgba(59, 130, 246, 0.05)",
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 0,
+                pointHoverRadius: 6,
+                pointHoverBackgroundColor: "#3b82f6",
+                pointHoverBorderColor: "#fff",
+                pointHoverBorderWidth: 3,
+                borderDash: [5, 5],
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: "index", intersect: false },
+            plugins: {
+              legend: {
+                position: "top",
+                align: "end",
+                labels: {
+                  boxWidth: 12,
+                  boxHeight: 3,
+                  borderRadius: 2,
+                  useBorderRadius: true,
+                  padding: 20,
+                  font: { family: "DM Sans", size: 12, weight: "500" },
+                  color: "#6b7280",
+                },
+              },
+              tooltip: {
+                backgroundColor: "#111318",
+                titleFont: { family: "Space Grotesk", size: 13, weight: "600" },
+                bodyFont: { family: "DM Sans", size: 12 },
+                padding: 12,
+                cornerRadius: 8,
+                displayColors: true,
+                boxWidth: 8,
+                boxHeight: 8,
+                boxPadding: 4,
+                callbacks: {
+                  label: function (ctx) {
+                    return (
+                      ctx.dataset.label + ": $" + ctx.parsed.y.toLocaleString()
+                    );
+                  },
+                },
+              },
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: {
+                  font: { family: "DM Sans", size: 12 },
+                  color: "#9ca3af",
+                },
+                border: { display: false },
+              },
+              y: {
+                grid: { color: "rgba(0,0,0,0.04)", drawBorder: false },
+                ticks: {
+                  font: { family: "DM Sans", size: 12 },
+                  color: "#9ca3af",
+                  callback: function (val) {
+                    return "$" + val / 1000 + "k";
+                  },
+                },
+                border: { display: false },
+              },
+            },
+          },
+        });
+      }
+
+      function initTrafficChart() {
+        const ctx = document.getElementById("trafficChart");
+        if (!ctx) return;
+
+        if (trafficChartInstance) trafficChartInstance.destroy();
+
+        trafficChartInstance = new Chart(ctx, {
+          type: "doughnut",
+          data: {
+            labels: [
+              "Direct",
+              "Organic Search",
+              "Social Media",
+              "Referral",
+              "Email",
+            ],
+            datasets: [
+              {
+                data: [35, 28, 18, 12, 7],
+                backgroundColor: [
+                  "#10b981",
+                  "#3b82f6",
+                  "#f59e0b",
+                  "#8b5cf6",
+                  "#ef4444",
+                ],
+                borderWidth: 0,
+                hoverOffset: 8,
+                spacing: 3,
+                borderRadius: 4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: "68%",
+            plugins: {
+              legend: {
+                position: "bottom",
+                labels: {
+                  boxWidth: 10,
+                  boxHeight: 10,
+                  borderRadius: 3,
+                  useBorderRadius: true,
+                  padding: 14,
+                  font: { family: "DM Sans", size: 12, weight: "500" },
+                  color: "#6b7280",
+                },
+              },
+              tooltip: {
+                backgroundColor: "#111318",
+                titleFont: { family: "Space Grotesk", size: 13, weight: "600" },
+                bodyFont: { family: "DM Sans", size: 12 },
+                padding: 12,
+                cornerRadius: 8,
+                callbacks: {
+                  label: function (ctx) {
+                    return ctx.label + ": " + ctx.parsed + "%";
+                  },
+                },
+              },
+            },
+          },
+        });
+      }
+
+      function updateRevenueChart(period, btn) {
+        currentChartPeriod = period;
+        // Update active button
+        btn.parentElement
+          .querySelectorAll(".card-action-btn")
+          .forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        initRevenueChart();
+      }
+
+      // ============================================
+      // Dashboard: Render Activity & Top Users
+      // ============================================
+      function renderActivityList() {
+        const container = document.getElementById("activityList");
+        container.innerHTML = MockDataService.activities
+          .map(
+            (a) => `
+    <div class="activity-item">
+      <div class="activity-dot ${a.color}"></div>
+      <div>
+        <div class="activity-text">${a.text}</div>
+        <div class="activity-time">${a.time}</div>
+      </div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      function renderTopUsers() {
+        const container = document.getElementById("topUsersList");
+        container.innerHTML = MockDataService.topUsers
+          .map(
+            (u, i) => `
+    <div class="top-user-row">
+      <div class="top-user-rank">${i + 1}</div>
+      <img class="top-user-avatar" src="https://picsum.photos/seed/${u.avatar}/80/80.jpg" alt="${u.name}">
+      <div class="top-user-info">
+        <div class="top-user-name">${u.name}</div>
+        <div class="top-user-email">${u.email}</div>
+      </div>
+      <div class="top-user-value">${u.value}</div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      // ============================================
+      // Users Page: Table Rendering & Filtering
+      // ============================================
+      let currentRoleFilter = "All";
+      let currentSearchTerm = "";
+      let currentTablePage = 1;
+      const usersPerPage = 8;
+      let pendingDeleteId = null;
+
+      function getFilteredUsers() {
+        return MockDataService.users.filter((u) => {
+          const matchesRole =
+            currentRoleFilter === "All" || u.role === currentRoleFilter;
+          const term = currentSearchTerm.toLowerCase();
+          const matchesSearch =
+            !term ||
+            u.name.toLowerCase().includes(term) ||
+            u.email.toLowerCase().includes(term) ||
+            u.role.toLowerCase().includes(term);
+          return matchesRole && matchesSearch;
+        });
+      }
+
+      function renderUsersTable() {
+        const filtered = getFilteredUsers();
+        const totalPages = Math.max(
+          1,
+          Math.ceil(filtered.length / usersPerPage),
+        );
+
+        // Clamp current page
+        if (currentTablePage > totalPages) currentTablePage = totalPages;
+
+        const start = (currentTablePage - 1) * usersPerPage;
+        const pageUsers = filtered.slice(start, start + usersPerPage);
+
+        const tbody = document.getElementById("usersTableBody");
+        tbody.innerHTML = pageUsers
+          .map(
+            (u) => `
+    <tr>
+      <td style="font-weight:600; color:var(--text-muted);">#${String(u.id).padStart(3, "0")}</td>
+      <td>
+        <div class="user-cell">
+          <img class="user-cell-avatar" src="https://picsum.photos/seed/${u.avatar}/80/80.jpg" alt="${u.name}">
+          <span class="user-cell-name">${u.name}</span>
+        </div>
+      </td>
+      <td style="color:var(--text-secondary);">${u.email}</td>
+      <td><span class="role-badge ${u.role.toLowerCase()}">${u.role}</span></td>
+      <td><span class="status-badge ${u.status}">${u.status.charAt(0).toUpperCase() + u.status.slice(1)}</span></td>
+      <td style="color:var(--text-muted); font-size:12px;">${formatDate(u.joined)}</td>
+      <td>
+        <div class="action-btns">
+          <button class="action-btn view" title="View" onclick="viewUser(${u.id})" aria-label="View user"><i class="fas fa-eye"></i></button>
+          <button class="action-btn edit" title="Edit" onclick="showToast('Edit form for ${u.name} would open here', 'info')" aria-label="Edit user"><i class="fas fa-pen"></i></button>
+          <button class="action-btn delete" title="Delete" onclick="requestDelete(${u.id}, '${u.name}')" aria-label="Delete user"><i class="fas fa-trash"></i></button>
+        </div>
+      </td>
+    </tr>
+  `,
+          )
+          .join("");
+
+        // Update footer info
+        const showStart = filtered.length === 0 ? 0 : start + 1;
+        const showEnd = Math.min(start + usersPerPage, filtered.length);
+        document.getElementById("tableInfo").textContent =
+          `Showing ${showStart}-${showEnd} of ${filtered.length} users`;
+
+        // Render pagination
+        const pagination = document.getElementById("pagination");
+        let paginationHTML = "";
+        paginationHTML += `<button class="page-btn" onclick="goToTablePage(${currentTablePage - 1})" ${currentTablePage === 1 ? 'disabled style="opacity:0.4;pointer-events:none;"' : ""}><i class="fas fa-chevron-left" style="font-size:11px;"></i></button>`;
+        for (let i = 1; i <= totalPages; i++) {
+          paginationHTML += `<button class="page-btn ${i === currentTablePage ? "active" : ""}" onclick="goToTablePage(${i})">${i}</button>`;
+        }
+        paginationHTML += `<button class="page-btn" onclick="goToTablePage(${currentTablePage + 1})" ${currentTablePage === totalPages ? 'disabled style="opacity:0.4;pointer-events:none;"' : ""}><i class="fas fa-chevron-right" style="font-size:11px;"></i></button>`;
+        pagination.innerHTML = paginationHTML;
+      }
+
+      function goToTablePage(page) {
+        const filtered = getFilteredUsers();
+        const totalPages = Math.max(
+          1,
+          Math.ceil(filtered.length / usersPerPage),
+        );
+        if (page < 1 || page > totalPages) return;
+        currentTablePage = page;
+        renderUsersTable();
+      }
+
+      function filterUsers() {
+        currentSearchTerm = document.getElementById("userSearch").value;
+        currentTablePage = 1;
+        renderUsersTable();
+      }
+
+      function cycleRoleFilter() {
+        const roles = ["All", "Admin", "Editor", "Viewer"];
+        const currentIdx = roles.indexOf(currentRoleFilter);
+        currentRoleFilter = roles[(currentIdx + 1) % roles.length];
+        document.getElementById("filterLabel").textContent =
+          currentRoleFilter === "All" ? "All Roles" : currentRoleFilter;
+        currentTablePage = 1;
+        renderUsersTable();
+      }
+
+      function formatDate(dateStr) {
+        const d = new Date(dateStr);
+        return d.toLocaleDateString("en-US", {
+          month: "short",
+          day: "numeric",
+          year: "numeric",
+        });
+      }
+
+      function viewUser(id) {
+        const user = MockDataService.users.find((u) => u.id === id);
+        if (!user) return;
+        document.getElementById("viewModalBody").innerHTML = `
+    <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px;">
+      <img src="https://picsum.photos/seed/${user.avatar}/120/120.jpg" alt="${user.name}" style="width:64px;height:64px;border-radius:14px;object-fit:cover;">
+      <div>
+        <div style="font-size:18px;font-weight:700;font-family:'Space Grotesk',sans-serif;">${user.name}</div>
+        <div style="font-size:13px;color:var(--text-muted);">${user.email}</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+      <div style="padding:12px 16px;background:var(--content-bg);border-radius:8px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Role</div>
+        <span class="role-badge ${user.role.toLowerCase()}">${user.role}</span>
+      </div>
+      <div style="padding:12px 16px;background:var(--content-bg);border-radius:8px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Status</div>
+        <span class="status-badge ${user.status}">${user.status.charAt(0).toUpperCase() + user.status.slice(1)}</span>
+      </div>
+      <div style="padding:12px 16px;background:var(--content-bg);border-radius:8px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">User ID</div>
+        <div style="font-size:14px;font-weight:600;">#${String(user.id).padStart(3, "0")}</div>
+      </div>
+      <div style="padding:12px 16px;background:var(--content-bg);border-radius:8px;">
+        <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">Joined</div>
+        <div style="font-size:14px;font-weight:600;">${formatDate(user.joined)}</div>
+      </div>
+    </div>
+  `;
+        openModal("viewModal");
+      }
+
+      function requestDelete(id, name) {
+        pendingDeleteId = id;
+        document.getElementById("deleteUserName").textContent = name;
+        openModal("deleteModal");
+      }
+
+      function confirmDelete() {
+        if (pendingDeleteId !== null) {
+          const idx = MockDataService.users.findIndex(
+            (u) => u.id === pendingDeleteId,
+          );
+          if (idx !== -1) {
+            const name = MockDataService.users[idx].name;
+            MockDataService.users.splice(idx, 1);
+            showToast(`${name} has been deleted`, "success");
+            renderUsersTable();
+          }
+          pendingDeleteId = null;
+        }
+        closeModal("deleteModal");
+      }
+
+      // ============================================
+      // Settings Page: Tab Switching
+      // ============================================
+      function switchSettingsTab(tab, btn) {
+        // Hide all panels
+        document
+          .querySelectorAll(".settings-panel")
+          .forEach((p) => (p.style.display = "none"));
+        // Deactivate all tabs
+        document
+          .querySelectorAll(".settings-tab")
+          .forEach((t) => t.classList.remove("active"));
+        // Show target panel
+        const panel = document.getElementById("settings-" + tab);
+        if (panel) {
+          panel.style.display = "block";
+          panel.style.animation = "fadeUp 0.3s ease";
+        }
+        // Activate tab
+        btn.classList.add("active");
+      }
+
+      // ============================================
+      // Settings: Password Validation
+      // ============================================
+      function handlePasswordSave() {
+        const current = document.getElementById("currentPassword").value;
+        const newPw = document.getElementById("newPassword").value;
+        const confirm = document.getElementById("confirmPassword").value;
+
+        if (!current) {
+          showToast("Please enter your current password", "error");
+          return;
+        }
+        if (newPw.length < 8) {
+          showToast("New password must be at least 8 characters", "error");
+          return;
+        }
+        if (newPw !== confirm) {
+          showToast("Passwords do not match", "error");
+          return;
+        }
+        showToast("Password updated successfully", "success");
+        document.getElementById("currentPassword").value = "";
+        document.getElementById("newPassword").value = "";
+        document.getElementById("confirmPassword").value = "";
+      }
+
+      // ============================================
+      // Theme hint (dark mode placeholder)
+      // ============================================
+      function toggleThemeHint() {
+        showToast("Dark theme is coming in a future update", "info");
+      }
+
+      // ============================================
+      // Date Display
+      // ============================================
+      function updateDateDisplay() {
+        const now = new Date();
+        document.getElementById("currentDay").textContent = now.getDate();
+        document.getElementById("currentMonthYear").textContent =
+          now.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      }
+
+      // ============================================
+      // Keyboard Navigation
+      // ============================================
+      document.addEventListener("keydown", function (e) {
+        // Escape closes modals
+        if (e.key === "Escape") {
+          document
+            .querySelectorAll(".modal-overlay.show")
+            .forEach((m) => m.classList.remove("show"));
+        }
+      });
+
+      // ============================================
+      // Initialize App
+      // ============================================
+      function init() {
+        updateDateDisplay();
+        renderActivityList();
+        renderTopUsers();
+
+        // Initialize charts (small delay to ensure canvas is ready)
+        setTimeout(() => {
+          initRevenueChart();
+          initTrafficChart();
+        }, 100);
+      }
+
+      // Handle window resize for responsive behavior
+      let prevMobile = false;
+      window.addEventListener("resize", () => {
+        const nowMobile = isMobile();
+        if (prevMobile !== nowMobile) {
+          // Reset sidebar state when crossing breakpoint
+          if (!nowMobile) {
+            document.getElementById("sidebar").classList.remove("mobile-open");
+          }
+          prevMobile = nowMobile;
+        }
+      });
+
+      // Run initialization
+      document.addEventListener("DOMContentLoaded", init);
+    </script>
+  </body>
+</html>
